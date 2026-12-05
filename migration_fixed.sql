@@ -92,7 +92,11 @@ create policy loans_own_rows on loans
   for select
   using (auth.uid() = member_id);
 
-
+-- THIS IS bug Fix #03 | Books: the catalogue is public, anyone can read, nobody can write.
+create policy books_public_read on books
+  for select
+  to anon, authenticated
+  using (true);
 -- ----------------------------------------------------------------------------
 -- 7. SEED DATA
 -- ----------------------------------------------------------------------------
