@@ -54,10 +54,10 @@ create table loans (
   book_id      uuid not null references books(id) on delete cascade,
   borrowed_on  date not null default current_date,
   returned_on  date,
-  ratng        int,
+  rating        int,
   check (rating between 1 and 5)
 );
-
+-- Bug #02 , fixed : Ratng was written , which was a typo error , we fixed it by replacing it with right word : "Rating"
 
 -- ----------------------------------------------------------------------------
 -- 5. INDEXES
