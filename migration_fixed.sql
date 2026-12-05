@@ -178,6 +178,15 @@ begin
 
   select count(*) = 8 into v_ok from loans;
   raise notice '[3/3] eight loans seeded ......... %', case when v_ok then 'PASS' else 'FAIL' end;
+
+    -- added these as an extra check
+    select count(*) >= 1 into v_ok
+    from pg_policies where schemaname='public' and tablename='books' and cmd='SELECT';
+  raise notice '[extra] public can read books (policy exists) .. %', case when v_ok then 'PASS' else 'FAIL' end;
+
+  select bool_and(relrowsecurity) into v_ok
+    from pg_class where oid in ('public.members'::regclass,'public.loans'::regclass,'public.books'::regclass);
+  raise notice '[extra] RLS enabled on all three ......... %', case when v_ok then 'PASS' else 'FAIL' end;
 end$$;
 
 -- END MIGRATION
