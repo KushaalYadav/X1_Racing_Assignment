@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Library — Discover Your Next Great Read</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-ivory: #faf8f4;
+      --bg-warm: #f2ede3;
+      --surface-card: #ffffff;
+      --ink-primary: #141e2b;
+      --ink-secondary: #4a5568;
+      --ink-muted: #6e7781;
+      --accent-forest: #1f4e3d;
+      --accent-forest-hover: #163a2d;
+      --accent-soft: #e7f0ec;
+      --border-subtle: #e5dfd3;
+      --border-strong: #d4cbb8;
+      --shadow-sm: 0 2px 8px rgba(20, 30, 43, 0.04);
+      --shadow-md: 0 10px 28px rgba(20, 30, 43, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --container-max: 1180px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-ivory);
+      color: var(--ink-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-forest);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 248, 244, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-forest);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: color var(--transition);
+      padding: 6px 2px;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-forest);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 64px 0 72px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, var(--bg-ivory) 0%, #f5f1e8 100%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 56px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-forest);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      color: var(--ink-primary);
+    }
+
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--ink-secondary);
+      max-width: 54ch;
+      margin: 0 0 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hero-search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 400px;
+    }
+
+    .hero-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px 0 42px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 0.95rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-forest);
+      box-shadow: 0 0 0 3px rgba(31, 78, 61, 0.12);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 46px;
+      padding: 0 22px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent-forest);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-forest-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-forest);
+      background: var(--accent-soft);
+    }
+
+    /* Editorial Visual Element */
+    .hero-visual {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .shelf-illustration {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      height: 168px;
+      padding: 16px 12px 0;
+      background: var(--bg-warm);
+      border-radius: var(--radius-md);
+      border-bottom: 6px solid #c9bea8;
+    }
+
+    .spine {
+      width: 32px;
+      border-radius: 4px 4px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: var(--font-serif);
+      font-size: 0.7rem;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.04em;
+      box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .spine-1 { height: 126px; background: #1f4e3d; }
+    .spine-2 { height: 142px; background: #2c3e50; }
+    .spine-3 { height: 112px; background: #8c4a32; }
+    .spine-4 { height: 136px; background: #4b5d67; }
+    .spine-5 { height: 120px; background: #6b4f3b; transform: rotate(-4deg); transform-origin: bottom left; }
+
+    .hero-visual-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .hero-visual-caption strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Sections */
+    .section {
+      padding: 72px 0;
+    }
+
+    .section-alt {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+      letter-spacing: -0.015em;
+      margin: 0 0 6px;
+      color: var(--ink-primary);
+    }
+
+    .section-subtitle {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.98rem;
+      max-width: 56ch;
+    }
+
+    /* Popular Books Grid */
+    .popular-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .popular-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .popular-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .popular-card.is-first {
+      border-top: 4px solid var(--accent-forest);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-warm);
+      color: var(--ink-secondary);
+    }
+
+    .popular-card.is-first .rank-badge {
+      background: var(--accent-soft);
+      color: var(--accent-forest);
+    }
+
+    .borrow-count {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .popular-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      color: var(--ink-primary);
+    }
+
+    .popular-author {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Catalogue Controls */
+    .catalogue-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      flex: 1 1 320px;
+    }
+
+    .catalogue-search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 360px;
+    }
+
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .sort-select {
+      height: 46px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .result-count {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    /* Catalogue Grid */
+    .catalogue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .book-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .book-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .book-cover {
+      height: 150px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      position: relative;
+    }
+
+    .book-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.18) 100%);
+      pointer-events: none;
+    }
+
+    .book-cover-year {
+      position: relative;
+      z-index: 1;
+      align-self: flex-end;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
+    }
+
+    .book-cover-title {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      line-height: 1.25;
+      font-weight: 600;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .book-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .book-author {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .book-meta {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* States: Loading, Error, Empty */
+    .state-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .state-box h3 {
+      font-family: var(--font-serif);
+      margin: 0 0 8px;
+      color: var(--ink-primary);
+      font-size: 1.2rem;
+    }
+
+    .state-box p {
+      margin: 0 0 18px;
+      font-size: 0.95rem;
+    }
+
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .skeleton-card {
+      height: 168px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, #ede8de 25%, #f5f2eb 50%, #ede8de 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 44px 0;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-ivory);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-note {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 22px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-forest);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .popular-grid,
+      .skeleton-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 14px 24px 18px;
+        background: var(--bg-ivory);
+        border-bottom: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-links.is-open {
+        display: flex;
+      }
+
+      .nav-links a {
+        width: 100%;
+        padding: 10px 0;
+      }
+
+      .hero {
+        padding: 44px 0 52px;
+      }
+
+      .section {
+        padding: 52px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </span>
+        <span>Community Library</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links" id="primaryNav">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#popular">Popular Books</a></li>
+          <li><a href="#catalogue">Catalogue</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">Neighbourhood Reading Room</span>
+          <h1>Discover your next great read.</h1>
+          <p class="hero-lead">
+            Browse our curated community collection, explore timeless classics and contemporary fiction, and see which titles readers are borrowing most.
+          </p>
+
+          <div class="hero-actions">
+            <div class="hero-search-wrap">
+              <svg class="hero-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <label for="heroSearch" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Search by title or author</label>
+              <input
+                id="heroSearch"
+                type="search"
+                class="search-input"
+                placeholder="Search by title or author..."
+                autocomplete="off"
+              />
+            </div>
+            <a href="#catalogue" class="btn-primary">Explore the Collection</a>
+          </div>
+        </div>
+
+        <aside class="hero-visual" aria-label="Curated bookshelf preview">
+          <div class="shelf-illustration" aria-hidden="true">
+            <div class="spine spine-1">THE GUIDE</div>
+            <div class="spine spine-2">MIDNIGHT'S</div>
+            <div class="spine spine-3">PAKISTAN</div>
+            <div class="spine spine-4">SUITABLE BOY</div>
+            <div class="spine spine-5">SMALL THINGS</div>
+          </div>
+          <div class="hero-visual-caption">
+            <span><strong>Open Catalogue</strong> · Public Access</span>
+            <span>Updated live</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="popular" class="section section-alt" aria-labelledby="popularHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="popularHeading" class="section-title">Most Loved Books</h2>
+            <p class="section-subtitle">
+              The three most frequently borrowed titles across our community, ranked live.
+            </p>
+          </div>
+        </div>
+
+        <div id="popularContainer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="catalogue" class="section" aria-labelledby="catalogueHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="catalogueHeading" class="section-title">Explore the Collection</h2>
+            <p class="section-subtitle">
+              Every book currently held in the Community Library catalogue.
+            </p>
+          </div>
+          <div id="resultCount" class="result-count" aria-live="polite"></div>
+        </div>
+
+        <div class="catalogue-controls">
+          <div class="controls-left">
+            <div class="catalogue-search-wrap">
+              <svg class="hero-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <label for="catalogueSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Filter catalogue by title or author</label>
+              <input
+                id="catalogueSearch"
+                type="search"
+                class="search-input"
+                placeholder="Filter by title or author..."
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="sort-wrap">
+            <label for="sortSelect" class="sort-label">Sort by</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="title-asc">Title (A–Z)</option>
+              <option value="title-desc">Title (Z–A)</option>
+              <option value="author-asc">Author (A–Z)</option>
+              <option value="year-desc">Published Year (Newest)</option>
+              <option value="year-asc">Published Year (Oldest)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="catalogueContainer" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="#home" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </span>
+          <span>Community Library</span>
+        </a>
+        <p class="footer-note">Shared stories, open shelves, and neighbourhood reading.</p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#popular">Popular Books</a></li>
+        <li><a href="#catalogue">Catalogue</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Insert your Supabase publishable (anon) key below.
+    // Never use or expose the service_role key in frontend code.
+    // =========================================================================
+    const SUPABASE_URL = "https://ufhabqzzkjmrwcnbqrso.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QkRAmxxvVl16MxHu7HzVvQ_1bEFOla6";
+    const POPULAR_BOOKS_URL = "https://ufhabqzzkjmrwcnbqrso.supabase.co/functions/v1/popular-books";
+
+    const COVER_PALETTES = [
+      "#1f4e3d",
+      "#23395b",
+      "#7a3e2e",
+      "#3d4f5c",
+      "#5b4636",
+      "#2e4a47"
+    ];
+
+    let supabaseClient = null;
+    let allBooks = [];
+    let searchQuery = "";
+    let sortBy = "title-asc";
+
+    const popularContainer = document.getElementById("popularContainer");
+    const catalogueContainer = document.getElementById("catalogueContainer");
+    const resultCountEl = document.getElementById("resultCount");
+    const heroSearchInput = document.getElementById("heroSearch");
+    const catalogueSearchInput = document.getElementById("catalogueSearch");
+    const sortSelect = document.getElementById("sortSelect");
+    const navToggle = document.getElementById("navToggle");
+    const primaryNav = document.getElementById("primaryNav");
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isKeyConfigured() {
+      return (
+        typeof SUPABASE_PUBLISHABLE_KEY === "string" &&
+        SUPABASE_PUBLISHABLE_KEY.trim() !== "" &&
+        SUPABASE_PUBLISHABLE_KEY !== "YOUR_SUPABASE_PUBLISHABLE_KEY"
+      );
+    }
+
+    function getCoverColor(seedText) {
+      let hash = 0;
+      const str = String(seedText || "");
+      for (let i = 0; i < str.length; i += 1) {
+        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+      }
+      return COVER_PALETTES[hash % COVER_PALETTES.length];
+    }
+
+    function renderLoadingSkeleton(container, count = 3) {
+      const cards = Array.from({ length: count }, () => '<div class="skeleton-card"></div>').join("");
+      container.innerHTML = `<div class="skeleton-grid">${cards}</div>`;
+    }
+
+    function renderErrorState(container, title, message, onRetry) {
+      container.innerHTML = `
+        <div class="state-box" role="alert">
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(message)}</p>
+          <button type="button" class="btn-secondary retry-btn">Retry</button>
+        </div>
+      `;
+      const retryBtn = container.querySelector(".retry-btn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", onRetry);
+      }
+    }
+
+    async function loadPopularBooks() {
+      renderLoadingSkeleton(popularContainer, 3);
+
+      try {
+        const headers = {};
+        if (isKeyConfigured()) {
+          headers.apikey = SUPABASE_PUBLISHABLE_KEY;
+          headers.Authorization = `Bearer ${SUPABASE_PUBLISHABLE_KEY}`;
+        }
+
+        const response = await fetch(POPULAR_BOOKS_URL, {
+          method: "GET",
+          headers
+        });
+
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        const books = Array.isArray(data) ? data : [];
+
+        if (books.length === 0) {
+          popularContainer.innerHTML = `
+            <div class="state-box">
+              <h3>No popular books yet</h3>
+              <p>Borrowing activity will appear here once readers start checking out books.</p>
+            </div>
+          `;
+          return;
+        }
+
+        popularContainer.innerHTML = `
+          <div class="popular-grid">
+            ${books
+              .slice(0, 3)
+              .map((book, index) => {
+                const rank = index + 1;
+                const isFirst = rank === 1;
+                const borrows = Number(book.borrow_count ?? 0);
+                const borrowLabel = borrows === 1 ? "1 borrow" : `${borrows} borrows`;
+                return `
+                  <article class="popular-card ${isFirst ? "is-first" : ""}">
+                    <div class="rank-row">
+                      <span class="rank-badge">${isFirst ? "#1 Most Borrowed" : `#${rank} Popular`}</span>
+                      <span class="borrow-count">${escapeHtml(borrowLabel)}</span>
+                    </div>
+                    <div>
+                      <h3 class="popular-title">${escapeHtml(book.title)}</h3>
+                      <p class="popular-author">by ${escapeHtml(book.author)}</p>
+                    </div>
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+      } catch (err) {
+        console.error("Failed to load popular books:", err);
+        renderErrorState(
+          popularContainer,
+          "Unable to load popular books",
+          "We could not reach the popular books service right now. Please try again.",
+          loadPopularBooks
+        );
+      }
+    }
+
+    function getFilteredAndSortedBooks() {
+      const query = searchQuery.trim().toLowerCase();
+
+      const filtered = allBooks.filter((book) => {
+        if (!query) return true;
+        const title = String(book.title ?? "").toLowerCase();
+        const author = String(book.author ?? "").toLowerCase();
+        return title.includes(query) || author.includes(query);
+      });
+
+      const sorted = [...filtered].sort((a, b) => {
+        switch (sortBy) {
+          case "title-desc":
+            return String(b.title ?? "").localeCompare(String(a.title ?? ""));
+          case "author-asc":
+            return String(a.author ?? "").localeCompare(String(b.author ?? ""));
+          case "year-desc":
+            return (b.published_year ?? -Infinity) - (a.published_year ?? -Infinity);
+          case "year-asc":
+            return (a.published_year ?? Infinity) - (b.published_year ?? Infinity);
+          case "title-asc":
+          default:
+            return String(a.title ?? "").localeCompare(String(b.title ?? ""));
+        }
+      });
+
+      return sorted;
+    }
+
+    function renderCatalogue() {
+      const books = getFilteredAndSortedBooks();
+      const total = allBooks.length;
+      const shown = books.length;
+
+      resultCountEl.textContent =
+        total === 0
+          ? ""
+          : shown === total
+          ? `Showing ${total} ${total === 1 ? "book" : "books"}`
+          : `Showing ${shown} of ${total} books`;
+
+      if (shown === 0) {
+        catalogueContainer.innerHTML = `
+          <div class="state-box">
+            <h3>No matching books found</h3>
+            <p>No titles or authors matched "${escapeHtml(searchQuery.trim())}".</p>
+            <button type="button" class="btn-secondary" id="clearSearchBtn">Clear search</button>
+          </div>
+        `;
+        const clearBtn = document.getElementById("clearSearchBtn");
+        if (clearBtn) {
+          clearBtn.addEventListener("click", () => {
+            searchQuery = "";
+            heroSearchInput.value = "";
+            catalogueSearchInput.value = "";
+            renderCatalogue();
+          });
+        }
+        return;
+      }
+
+      catalogueContainer.innerHTML = `
+        <div class="catalogue-grid">
+          ${books
+            .map((book) => {
+              const coverColor = getCoverColor(book.title);
+              const yearText = book.published_year ? String(book.published_year) : "Year N/A";
+              const copies = Number(book.copies_total ?? 1);
+              const copiesText = copies === 1 ? "1 copy" : `${copies} copies`;
+              const isbnText = book.isbn ? `ISBN ${book.isbn}` : "ISBN unavailable";
+
+              return `
+                <article class="book-card">
+                  <div class="book-cover" style="background-color: ${coverColor};">
+                    <span class="book-cover-year">${escapeHtml(yearText)}</span>
+                    <p class="book-cover-title">${escapeHtml(book.title)}</p>
+                  </div>
+                  <div class="book-body">
+                    <h3 class="book-title">${escapeHtml(book.title)}</h3>
+                    <p class="book-author">by ${escapeHtml(book.author)}</p>
+                    <div class="book-meta">
+                      <span>${escapeHtml(copiesText)}</span>
+                      <span>${escapeHtml(isbnText)}</span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    async function loadCatalogue() {
+      renderLoadingSkeleton(catalogueContainer, 6);
+      resultCountEl.textContent = "";
+
+      if (!isKeyConfigured()) {
+        renderErrorState(
+          catalogueContainer,
+          "Supabase publishable key required",
+          "Insert your Supabase publishable key into SUPABASE_PUBLISHABLE_KEY in index.html to load the catalogue.",
+          loadCatalogue
+        );
+        return;
+      }
+
+      try {
+        if (!supabaseClient && window.supabase) {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        }
+
+        if (!supabaseClient) {
+          throw new Error("Supabase client library failed to load.");
+        }
+
+        const { data, error } = await supabaseClient
+          .from("books")
+          .select("id, title, author, isbn, published_year, copies_total")
+          .order("title", { ascending: true });
+
+        if (error) {
+          throw error;
+        }
+
+        allBooks = Array.isArray(data) ? data : [];
+        renderCatalogue();
+      } catch (err) {
+        console.error("Failed to load catalogue:", err);
+        renderErrorState(
+          catalogueContainer,
+          "Unable to load catalogue",
+          "We could not retrieve the book collection right now. Please check your connection and try again.",
+          loadCatalogue
+        );
+      }
+    }
+
+    function syncSearch(value) {
+      searchQuery = value;
+      if (heroSearchInput.value !== value) heroSearchInput.value = value;
+      if (catalogueSearchInput.value !== value) catalogueSearchInput.value = value;
+      if (allBooks.length > 0) {
+        renderCatalogue();
+      }
+    }
+
+    heroSearchInput.addEventListener("input", (event) => {
+      syncSearch(event.target.value);
+    });
+
+    heroSearchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        document.getElementById("catalogue").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    catalogueSearchInput.addEventListener("input", (event) => {
+      syncSearch(event.target.value);
+    });
+
+    sortSelect.addEventListener("change", (event) => {
+      sortBy = event.target.value;
+      if (allBooks.length > 0) {
+        renderCatalogue();
+      }
+    });
+
+    navToggle.addEventListener("click", () => {
+      const isOpen = primaryNav.classList.toggle("is-open");
+      navToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    primaryNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        primaryNav.classList.remove("is-open");
+        navToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPopularBooks();
+      loadCatalogue();
+    });
+  </script>
+</body>
+</html>
+
